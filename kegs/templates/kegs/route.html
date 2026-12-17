@@ -1,0 +1,32 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Маршрут{% endblock %}
+{% block content %}
+<div class="block__head">
+  <h1>Маршрут: забрать пустые</h1>
+  <button class="btn btn--ghost no-print" type="button" data-print>Печать</button>
+</div>
+<p class="muted">Клиенты, у&nbsp;которых кеги лежат дольше {{ pickup_days }} дней. Сначала те, у&nbsp;кого их&nbsp;больше. Составлен {{ now|date:"j E Y, H:i" }}.</p>
+{% if stops %}
+<ol class="route">
+  {% for stop in stops %}
+  <li class="route__stop card">
+    <div class="route__head">
+      <h2>{{ stop.customer.name }}</h2>
+      <span class="route__count">{{ stop.kegs|length }}&nbsp;шт.</span>
+    </div>
+    <p>{{ stop.customer.address }}{% if stop.customer.contact_person %} · {{ stop.customer.contact_person }}{% endif %}{% if stop.customer.phone %} · {{ stop.customer.phone }}{% endif %}</p>
+    {% if stop.customer.note %}<p class="note">{{ stop.customer.note }}</p>{% endif %}
+    <ul class="chips">
+      {% for keg in stop.kegs %}
+      <li class="chip">№{{ keg.number }} · {{ keg.get_volume_display }} {% days_since keg.since %}</li>
+      {% endfor %}
+    </ul>
+    <a class="no-print" href="{% url 'visit' %}?customer={{ stop.customer.pk }}">Отметить визит</a>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="card">Забирать нечего: все кеги у&nbsp;клиентов моложе {{ pickup_days }} дней.</p>
+{% endif %}
+{% endblock %}

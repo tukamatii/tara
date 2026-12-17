@@ -1,0 +1,53 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Потери{% endblock %}
+{% block content %}
+<h1>Потери тары</h1>
+<p class="muted">Кегу списывают, когда клиент её&nbsp;не&nbsp;вернул. Залог остаётся у&nbsp;пивоварни, убыток — разница между стоимостью кеги и&nbsp;залогом.</p>
+
+<section class="stats" aria-label="Потери в цифрах">
+  <div class="stat stat--alert">
+    <p class="stat__label">Под угрозой списания</p>
+    <p class="stat__value">{{ summary.stale_cost_rub|rub }}</p>
+    <p class="stat__note">{{ summary.stale }} {{ summary.stale|plural:"кега,кеги,кег" }} у&nbsp;клиентов дольше {{ stale_days }} дней</p>
+  </div>
+  <div class="stat">
+    <p class="stat__label">Списано в&nbsp;этом месяце</p>
+    <p class="stat__value">{{ summary.lost_this_month }}</p>
+    <p class="stat__note">убыток {{ summary.loss_this_month_rub|rub }}</p>
+  </div>
+</section>
+
+<div class="split">
+  <section class="block">
+    <h2>По&nbsp;месяцам</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Месяц</th><th class="num">Кег</th><th class="num">Залог удержан</th><th class="num">Убыток</th></tr></thead>
+        <tbody>
+          {% for row in months %}
+          <tr><td>{{ row.month|date:"F Y" }}</td><td class="num">{{ row.kegs }}</td><td class="num">{{ row.deposit_kept_rub|rub }}</td><td class="num">{{ row.loss_rub|rub }}</td></tr>
+          {% empty %}
+          <tr><td colspan="4" class="muted">Списаний не&nbsp;было.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="block">
+    <h2>По&nbsp;клиентам за&nbsp;год</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Клиент</th><th class="num">Кег</th><th class="num">Убыток</th></tr></thead>
+        <tbody>
+          {% for row in by_customer %}
+          <tr><td><a href="{% url 'customer-detail' row.customer__pk %}">{{ row.customer__name }}</a></td><td class="num">{{ row.kegs }}</td><td class="num">{{ row.loss_rub|rub }}</td></tr>
+          {% empty %}
+          <tr><td colspan="3" class="muted">Списаний не&nbsp;было.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

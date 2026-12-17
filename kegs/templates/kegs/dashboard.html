@@ -1,0 +1,59 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Сводка{% endblock %}
+{% block content %}
+<h1>Сводка</h1>
+<section class="stats" aria-label="Главные цифры">
+  <div class="stat stat--alert">
+    <p class="stat__label">Заморожено в&nbsp;зависших кегах</p>
+    <p class="stat__value">{{ summary.stale_cost_rub|rub }}</p>
+    <p class="stat__note">{{ summary.stale }} {{ summary.stale|plural:"кега,кеги,кег" }} дольше {{ stale_days }} дней у&nbsp;клиентов</p>
+  </div>
+  <div class="stat">
+    <p class="stat__label">У&nbsp;клиентов</p>
+    <p class="stat__value">{{ summary.at_customers }}</p>
+    <p class="stat__note">залогов на&nbsp;{{ summary.deposits_held_rub|rub }}</p>
+  </div>
+  <div class="stat">
+    <p class="stat__label">На&nbsp;складе</p>
+    <p class="stat__value">{{ summary.at_warehouse }}</p>
+    <p class="stat__note">из&nbsp;{{ summary.in_service }} {{ summary.in_service|plural:"кеги,кег,кег" }} в&nbsp;обороте</p>
+  </div>
+  <div class="stat">
+    <p class="stat__label">Списано в&nbsp;этом месяце</p>
+    <p class="stat__value">{{ summary.lost_this_month }}</p>
+    <p class="stat__note">убыток сверх залога {{ summary.loss_this_month_rub|rub }}</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="block__head">
+    <h2>Кто держит больше всего</h2>
+    <a href="{% url 'customer-list' %}">Все клиенты</a>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Клиент</th><th class="num">Кег</th><th class="num">Зависли</th><th class="num">Заморожено</th><th>Дольше всех</th></tr></thead>
+      <tbody>
+        {% for customer in customers %}
+        <tr>
+          <td><a href="{{ customer.get_absolute_url }}">{{ customer.name }}</a></td>
+          <td class="num">{{ customer.held }}</td>
+          <td class="num">{% if customer.stale %}<strong class="bad">{{ customer.stale }}</strong>{% else %}0{% endif %}</td>
+          <td class="num">{{ customer.stale_cost_rub|rub }}</td>
+          <td>{% days_since customer.held_since %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="muted">Все кеги на&nbsp;складе.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block block--row">
+  <a class="tile" href="{% url 'route' %}"><strong>Маршрут на&nbsp;завтра</strong><span>У&nbsp;кого забрать пустые</span></a>
+  <a class="tile" href="{% url 'losses' %}"><strong>Потери по&nbsp;месяцам</strong><span>Списания и&nbsp;убыток</span></a>
+  <a class="tile" href="{% url 'keg-labels' %}"><strong>Этикетки с&nbsp;QR</strong><span>Печать на&nbsp;кеги</span></a>
+</section>
+{% endblock %}

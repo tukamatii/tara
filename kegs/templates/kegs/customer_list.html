@@ -1,0 +1,24 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Клиенты{% endblock %}
+{% block content %}
+<h1>Клиенты</h1>
+<p class="muted">Зависшими считаются кеги, которые лежат у&nbsp;клиента дольше {{ stale_days }} дней.</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Клиент</th><th class="num">Кег</th><th class="num">Зависли</th><th class="num">Залоги</th><th class="num">Заморожено</th><th>Дольше всех</th></tr></thead>
+    <tbody>
+      {% for customer in customers %}
+      <tr>
+        <td><a href="{{ customer.get_absolute_url }}">{{ customer.name }}</a><br><span class="muted small">{{ customer.address }}</span></td>
+        <td class="num">{{ customer.held }}</td>
+        <td class="num">{% if customer.stale %}<strong class="bad">{{ customer.stale }}</strong>{% else %}0{% endif %}</td>
+        <td class="num">{{ customer.deposit_held_rub|rub }}</td>
+        <td class="num">{{ customer.stale_cost_rub|rub }}</td>
+        <td>{% if customer.held %}{% days_since customer.held_since %}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

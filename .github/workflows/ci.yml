@@ -1,0 +1,50 @@
+---
+name: "ci"
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: "read"
+
+jobs:
+  test:
+    runs-on: "ubuntu-24.04"
+    env:
+      TARA_DEBUG: "1"
+    steps:
+      - uses: "actions/checkout@v7"
+
+      - uses: "astral-sh/setup-uv@v10"
+
+      - name: "Install dependencies"
+        run: "uv sync --frozen"
+
+      - name: "Lint"
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: "Migrations are up to date"
+        run: "uv run python manage.py makemigrations --check --dry-run"
+
+      - name: "Unit tests"
+        run: "uv run pytest"
+
+  e2e:
+    needs: "test"
+    runs-on: "ubuntu-24.04"
+    steps:
+      - uses: "actions/checkout@v7"
+
+      - name: "Browser test behind Caddy"
+        run: "e2e/run.sh"
+
+      - name: "Screenshots"
+        if: "always()"
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "screenshots"
+          path: "e2e/shots/"
+          if-no-files-found: "ignore"

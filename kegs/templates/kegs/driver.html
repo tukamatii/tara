@@ -1,0 +1,39 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Водитель{% endblock %}
+{% block content %}
+<h1>Водитель</h1>
+<section class="card">
+  <form class="lookup" method="get" action="{% url 'driver' %}">
+    <label class="field">Номер кеги
+      <input type="text" name="number" inputmode="numeric" autocomplete="off" placeholder="например, 1042" required>
+    </label>
+    <button class="btn" type="submit">Найти</button>
+  </form>
+  <p class="muted small">Или наведите камеру телефона на&nbsp;QR-код на&nbsp;кеге: откроется её&nbsp;карточка.</p>
+</section>
+
+<a class="btn btn--wide btn--big" href="{% url 'visit' %}">Отметить визит к&nbsp;клиенту</a>
+
+<section class="block">
+  <div class="block__head">
+    <h2>Забрать пустые</h2>
+    <a href="{% url 'route' %}">Весь маршрут</a>
+  </div>
+  {% if stops %}
+  <ul class="stops">
+    {% for stop in stops %}
+    <li class="stop">
+      <a href="{% url 'visit' %}?customer={{ stop.customer.pk }}">
+        <strong>{{ stop.customer.name }}</strong>
+        <span>{{ stop.customer.address }}</span>
+        <span class="stop__kegs">{{ stop.kegs|length }} {{ stop.kegs|length|plural:"кега,кеги,кег" }} дольше {{ pickup_days }} дней</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Забирать нечего.</p>
+  {% endif %}
+</section>
+{% endblock %}

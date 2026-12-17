@@ -1,0 +1,4 @@
+tara.test {
+	tls internal
+	reverse_proxy tara:8000
+}

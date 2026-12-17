@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+data/
+staticfiles/
+.env
+e2e/shots/
+e2e/node_modules/

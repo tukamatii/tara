@@ -1,0 +1,64 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Кега №{{ keg.number }}{% endblock %}
+{% block content %}
+<div class="keg">
+  <section class="card keg__main">
+    <p class="eyebrow">{{ keg.get_volume_display }} · стоимость {{ keg.cost_rub|rub }} · залог {{ keg.deposit_rub|rub }}</p>
+    <h1>Кега №{{ keg.number }}</h1>
+    <p class="keg__where keg__where--{{ keg.location }}">
+      {% if keg.location == "customer" %}
+        У&nbsp;клиента <a href="{% if is_manager %}{{ keg.customer.get_absolute_url }}{% else %}{% url 'visit' %}?customer={{ keg.customer.pk }}{% endif %}">{{ keg.customer }}</a> {% days_since keg.since %}
+      {% elif keg.location == "warehouse" %}
+        На&nbsp;складе с&nbsp;{{ keg.since|date:"j E" }}
+      {% else %}
+        Списана {{ keg.since|date:"j E Y" }}
+      {% endif %}
+    </p>
+
+    {% if keg.location == "warehouse" %}
+    <form class="action" method="post" action="{% url 'keg-ship' keg.number %}">
+      {% csrf_token %}
+      <label class="field">Отгрузить клиенту {{ ship_form.customer }}</label>
+      <button class="btn btn--wide" type="submit">Отгрузить</button>
+    </form>
+    {% elif keg.location == "customer" %}
+    <form class="action" method="post" action="{% url 'keg-return' keg.number %}">
+      {% csrf_token %}
+      <button class="btn btn--wide btn--big" type="submit">Принять пустую на&nbsp;склад</button>
+    </form>
+    {% if is_manager %}
+    <form class="action" method="post" action="{% url 'keg-write-off' keg.number %}" data-confirm="Списать кегу №{{ keg.number }} как потерянную? Залог {{ keg.deposit_rub|rub }} останется у пивоварни.">
+      {% csrf_token %}
+      <button class="btn btn--danger btn--wide" type="submit">Списать как потерянную</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </section>
+  <figure class="card keg__qr">
+    {{ qr }}
+    <figcaption>QR ведёт на&nbsp;эту страницу</figcaption>
+  </figure>
+</div>
+
+<section class="block">
+  <h2>История</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Когда</th><th>Что</th><th>Клиент</th><th>Кто</th></tr></thead>
+      <tbody>
+        {% for movement in history %}
+        <tr>
+          <td>{{ movement.at|date:"d.m.Y H:i" }}</td>
+          <td><span class="tag tag--{{ movement.kind }}">{{ movement.get_kind_display }}</span></td>
+          <td>{{ movement.customer|default:"—" }}</td>
+          <td>{{ movement.by.first_name|default:movement.by.username }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted">Движений не&nbsp;было.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Тара{% endblock %} · учёт кег</title>
+  <link rel="icon" href="{% static 'kegs/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'kegs/site.css' %}">
+  <script src="{% static 'kegs/app.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% if user.is_authenticated %}
+  <header class="top">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'kegs/favicon.svg' %}" alt="" width="24" height="24">Тара</a>
+    <nav class="nav" aria-label="Разделы">
+      {% if is_manager %}
+      <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Сводка</a>
+      <a href="{% url 'customer-list' %}" {% if request.resolver_match.url_name == 'customer-list' %}aria-current="page"{% endif %}>Клиенты</a>
+      <a href="{% url 'keg-list' %}" {% if request.resolver_match.url_name == 'keg-list' %}aria-current="page"{% endif %}>Кеги</a>
+      <a href="{% url 'losses' %}" {% if request.resolver_match.url_name == 'losses' %}aria-current="page"{% endif %}>Потери</a>
+      {% endif %}
+      <a href="{% url 'driver' %}" {% if request.resolver_match.url_name == 'driver' %}aria-current="page"{% endif %}>Водитель</a>
+      <a href="{% url 'route' %}" {% if request.resolver_match.url_name == 'route' %}aria-current="page"{% endif %}>Маршрут</a>
+    </nav>
+    <form class="logout" method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <span class="who">{{ user.first_name|default:user.username }}</span>
+      <button class="link" type="submit">Выйти</button>
+    </form>
+  </header>
+  {% endif %}
+  <main class="page">
+    {% if messages %}
+    <ul class="flash" role="status">
+      {% for message in messages %}<li class="flash__item flash__item--{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

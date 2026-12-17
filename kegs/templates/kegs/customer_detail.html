@@ -1,0 +1,51 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<div class="block__head">
+  <h1>{{ customer.name }}</h1>
+  <a class="btn" href="{% url 'visit' %}?customer={{ customer.pk }}">Отметить визит</a>
+</div>
+<p>{{ customer.address }}{% if customer.contact_person %} · {{ customer.contact_person }}{% endif %}{% if customer.phone %} · {{ customer.phone }}{% endif %}</p>
+{% if customer.note %}<p class="note">{{ customer.note }}</p>{% endif %}
+
+<section class="stats" aria-label="Клиент в цифрах">
+  <div class="stat"><p class="stat__label">Кег у&nbsp;клиента</p><p class="stat__value">{{ customer.held }}</p></div>
+  <div class="stat{% if customer.stale %} stat--alert{% endif %}"><p class="stat__label">Зависли дольше {{ stale_days }} дней</p><p class="stat__value">{{ customer.stale }}</p><p class="stat__note">на&nbsp;{{ customer.stale_cost_rub|rub }}</p></div>
+  <div class="stat"><p class="stat__label">Залоги</p><p class="stat__value">{{ customer.deposit_held_rub|rub }}</p></div>
+</section>
+
+<section class="block">
+  <h2>Кеги у&nbsp;клиента</h2>
+  {% if held_kegs %}
+  <ul class="chips">
+    {% for keg in held_kegs %}
+    <li class="chip"><a href="{{ keg.get_absolute_url }}">№{{ keg.number }}</a> · {{ keg.get_volume_display }} {% days_since keg.since %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Сейчас кег нет.</p>
+  {% endif %}
+</section>
+
+<section class="block">
+  <h2>Последние движения</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Когда</th><th>Кега</th><th>Что</th><th>Кто</th></tr></thead>
+      <tbody>
+        {% for movement in history %}
+        <tr>
+          <td>{{ movement.at|date:"d.m.Y H:i" }}</td>
+          <td><a href="{{ movement.keg.get_absolute_url }}">№{{ movement.keg.number }}</a></td>
+          <td><span class="tag tag--{{ movement.kind }}">{{ movement.get_kind_display }}</span></td>
+          <td>{{ movement.by.first_name|default:movement.by.username }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted">Движений не&nbsp;было.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

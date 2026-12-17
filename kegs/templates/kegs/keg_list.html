@@ -1,0 +1,34 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Кеги{% endblock %}
+{% block content %}
+<h1>Кеги</h1>
+<form class="filters" method="get">
+  <div class="segmented" role="group" aria-label="Где кега">
+    {% for value, label in filters %}
+    <label class="segmented__item"><input type="radio" name="where" value="{{ value }}" {% if value == selected %}checked{% endif %} data-autosubmit>{{ label }}</label>
+    {% endfor %}
+  </div>
+  <label class="field field--inline"><span class="visually-hidden">Поиск</span><input type="search" name="q" value="{{ query }}" placeholder="Номер или клиент"></label>
+  <button class="btn btn--ghost" type="submit">Показать</button>
+</form>
+<p class="muted">Найдено: {{ kegs|length }}</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Номер</th><th>Объём</th><th>Где</th><th>Клиент</th><th>Сколько</th></tr></thead>
+    <tbody>
+      {% for keg in kegs %}
+      <tr>
+        <td><a href="{{ keg.get_absolute_url }}">№{{ keg.number }}</a></td>
+        <td>{{ keg.get_volume_display }}</td>
+        <td>{{ keg.get_location_display }}</td>
+        <td>{% if keg.customer %}<a href="{{ keg.customer.get_absolute_url }}">{{ keg.customer }}</a>{% else %}—{% endif %}</td>
+        <td>{% if keg.location == "customer" %}{% days_since keg.since %}{% else %}{{ keg.since|date:"d.m.Y" }}{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="muted">Ничего не&nbsp;нашлось.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

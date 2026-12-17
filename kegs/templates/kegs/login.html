@@ -1,0 +1,41 @@
+{% extends "kegs/base.html" %}
+{% load static %}
+{% block title %}Вход{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block content %}
+<section class="login">
+  <div class="login__intro">
+    <p class="eyebrow"><img src="{% static 'kegs/favicon.svg' %}" alt="" width="20" height="20"> Тара</p>
+    <h1>Учёт возвратных кег у&nbsp;пивоварни</h1>
+    <p>Пивоварня возит пиво в&nbsp;бары в&nbsp;кегах по&nbsp;7–12 тысяч рублей за&nbsp;штуку. Бары держат кеги месяцами, часть теряется, а&nbsp;в&nbsp;учётной системе видно только «отгружено» и&nbsp;«оплачено».</p>
+    <ul class="ticks">
+      <li>где каждая кега и&nbsp;сколько дней она у&nbsp;клиента;</li>
+      <li>сколько денег заморожено в&nbsp;зависшей таре;</li>
+      <li>кого водителю объехать завтра за&nbsp;пустыми;</li>
+      <li>отгрузка и&nbsp;возврат с&nbsp;телефона по&nbsp;QR-коду на&nbsp;кеге.</li>
+    </ul>
+  </div>
+  <div class="login__card card">
+    <h2>Вход</h2>
+    {% if form.errors %}<p class="error">Логин или пароль не&nbsp;подходят.</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label class="field">Логин<input type="text" name="username" autocomplete="username" autocapitalize="none" required value="{{ form.username.value|default:'' }}"></label>
+      <label class="field">Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn--wide" type="submit">Войти</button>
+    </form>
+    {% if demo_password %}
+    <div class="demo">
+      <p class="demo__title">Демо-доступ, пароль <code>{{ demo_password }}</code></p>
+      <dl class="demo__list">
+        {% for login, role, what in demo_accounts %}
+        <div><dt><code>{{ login }}</code> · {{ role|lower }}</dt><dd>{{ what }}</dd></div>
+        {% endfor %}
+      </dl>
+      <p class="muted small">Данные выдуманные и&nbsp;каждую ночь возвращаются к&nbsp;исходным.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

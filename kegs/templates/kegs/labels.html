@@ -1,0 +1,14 @@
+{% extends "kegs/base.html" %}
+{% block title %}Этикетки{% endblock %}
+{% block content %}
+<div class="block__head no-print">
+  <h1>Этикетки с&nbsp;QR</h1>
+  <button class="btn btn--ghost" type="button" data-print>Печать</button>
+</div>
+<p class="muted no-print">Наклейка на&nbsp;кегу: водитель наводит камеру и&nbsp;сразу попадает в&nbsp;карточку.</p>
+<ul class="labels">
+  {% for keg, qr in labels %}
+  <li class="label">{{ qr }}<span>№{{ keg.number }}<small>{{ keg.get_volume_display }}</small></span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "kegs/base.html" %}
+{% load tara %}
+{% block title %}Визит{% endblock %}
+{% block content %}
+<h1>Визит к&nbsp;клиенту</h1>
+<form class="card form" method="post" action="{% url 'visit' %}">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+  <ul class="errors">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% for field in form %}
+  <label class="field">{{ field.label }}
+    {{ field }}
+    {% if field.help_text %}<span class="muted small">{{ field.help_text }}</span>{% endif %}
+    {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+  </label>
+  {% endfor %}
+  <button class="btn btn--wide" type="submit">Сохранить визит</button>
+</form>
+
+{% if customer %}
+<section class="block">
+  <h2>Сейчас у&nbsp;клиента: {{ held_kegs|length }}</h2>
+  {% if held_kegs %}
+  <ul class="chips">
+    {% for keg in held_kegs %}
+    <li class="chip"><a href="{{ keg.get_absolute_url }}">№{{ keg.number }}</a> {% days_since keg.since %}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Кег нет.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}
